@@ -9,6 +9,7 @@ import {join} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {chromiumNamesSource, evidenceModelsSource} from './evidence-models-source.mjs';
 import {readResearchUiApp} from './research-ui-app.mjs';
+import { fileURLToPath } from 'node:url';
 
 const copy = value => JSON.parse(JSON.stringify(value));
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -680,7 +681,7 @@ export async function checkEvidenceNamesPersistence(root, binary) {
   } finally {await stop(); await rm(directory, {recursive: true, force: true});}
 }
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 if (process.argv[2] === '--persistence') {
   assert(process.argv[3], 'Pass the built origin-trace-backend executable.');
   await checkEvidenceNamesPersistence(process.argv[4] || root, process.argv[3]);

@@ -9,6 +9,7 @@ import {createRequire} from 'node:module';
 import {runInNewContext} from 'node:vm';
 import {evidenceModelsSource} from './evidence-models-source.mjs';
 import {readResearchUiApp} from './research-ui-app.mjs';
+import { fileURLToPath } from 'node:url';
 
 const {parseHTML} = createRequire(new URL('ui-startup-deps/', import.meta.url))('linkedom');
 const models = evidenceModelsSource();
@@ -400,7 +401,7 @@ overflowBytes[4] = 1;
     assert.equal(api.isBrokerResponse({...response, sequence_gaps: '280', count: 1, events: [event]}), valid);
   }
   const python = "import importlib.util,json,sys\ns=importlib.util.spec_from_file_location('validator',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\nfor event in json.load(sys.stdin):\n try:m.validate_event(event,1);print('true')\n except ValueError:print('false')";
-  const verdict = execFileSync('python3', ['-c', python, new URL('validate-evidence-store.py', import.meta.url).pathname],
+  const verdict = execFileSync('python3', ['-c', python, fileURLToPath(new URL('validate-evidence-store.py', import.meta.url))],
     {input: JSON.stringify(cases.map(([event]) => event)), encoding: 'utf8'}).trim().split('\n').map(value => value === 'true');
   assert.deepEqual(verdict, cases.map(([, valid]) => valid), 'Python overflow offset bounds');
   overflowBytes.writeUInt32LE(47, 12);

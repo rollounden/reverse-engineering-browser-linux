@@ -8,6 +8,7 @@ import {webcrypto} from 'node:crypto';
 import {investigationFixture} from './check-investigation-navigation.mjs';
 import {evidenceModelsSource} from './evidence-models-source.mjs';
 import {readResearchUiApp} from './research-ui-app.mjs';
+import { fileURLToPath } from 'node:url';
 const copy = value => JSON.parse(JSON.stringify(value));
 
 export async function notebookModels(root, overrides = {}) {
@@ -249,7 +250,7 @@ export async function checkNotebookPersistence(root, binary) {
 }
 if (process.argv[2] === '--persistence') {
   assert(process.argv[3], 'Pass the built origin-trace-backend executable.');
-  await checkNotebookPersistence(process.argv[4] || new URL('..', import.meta.url).pathname, process.argv[3]);
+  await checkNotebookPersistence(process.argv[4] || fileURLToPath(new URL('..', import.meta.url)), process.argv[3]);
 }
 
 // Exercise the actual mounted editor handler as well as its pure helpers. This

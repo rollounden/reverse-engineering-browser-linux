@@ -8,6 +8,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {runInNewContext} from 'node:vm';
 import {countTextSource} from './count-text-source.mjs';
+import { fileURLToPath } from 'node:url';
 
 export async function checkNativeConsoleDocumentStart(root) {
   class Node {
@@ -460,5 +461,5 @@ export async function checkNativeConsoleDocumentStart(root) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  await checkNativeConsoleDocumentStart(new URL('..', import.meta.url).pathname);
+  await checkNativeConsoleDocumentStart(fileURLToPath(new URL('..', import.meta.url)));
 }

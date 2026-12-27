@@ -7,6 +7,7 @@ import {checkedSpawnSync as spawnSync} from './checked-spawn-sync.mjs';
 import {network} from './saved-traffic-fixture.mjs';
 import {readCapture} from './captured-request-export.mjs';
 import {harProject} from './har-project.mjs';
+import { fileURLToPath } from 'node:url';
 const available=value=>({state:'available',value}),unavailable=()=>({state:'unavailable'});
 const fixture=network(),row=fixture.requests[0];
 row.url='https://example.test/a?x=1&x=2&empty=&plus=a+b#fragment';row.protocol='h2';row.started_monotonic_ms=1000;
@@ -17,7 +18,7 @@ row.timing_evidence={format:'reb-network-timing-v1',request_monotonic_seconds:av
   resource_timing:{state:'available',fields:{requestTime:available(1.005),proxyStart:unavailable(),proxyEnd:unavailable(),workerStart:unavailable(),dnsStart:available(1),dnsEnd:available(3),connectStart:available(4),connectEnd:available(10),sslStart:available(5),sslEnd:available(9),sendStart:available(12),sendEnd:available(15),receiveHeadersStart:available(40),receiveHeadersEnd:available(45)}}};
 const document={format:'reb-network-request-v1',source:{instance_id:fixture.instance_id,capture_epoch:fixture.capture_epoch,request_id:row.id,target_id:row.target_id,started_monotonic_ms:row.started_monotonic_ms},debugger_generation:42,request:row};
 const directory=await mkdtemp(join(tmpdir(),'reb-har-test-')),input=join(directory,'input.json'),output=join(directory,'output.har');
-const script=new URL('./export-captured-har.mjs',import.meta.url).pathname;
+const script=fileURLToPath(new URL('./export-captured-har.mjs', import.meta.url));
 // Bound a local child hang while allowing heavily loaded developer machines.
 const run=(...args)=>spawnSync(process.execPath,[script,...args],{encoding:'utf8'});
 const clone=value=>JSON.parse(JSON.stringify(value));

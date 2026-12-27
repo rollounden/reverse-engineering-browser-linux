@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawn} from 'node:child_process';
 import {markerPlan,validatePlan,digest,readMarkerFile,saveMarkerFile} from './marker-fuzz.mjs';
+import { fileURLToPath } from 'node:url';
 // A text patch can land in a similar brace context while remaining valid JSON.
 // Verify semantic schema ownership and every local reference on the exact base.
 const spec=JSON.parse(await readFile(new URL('../protocol/openapi.json',import.meta.url),'utf8'));
@@ -47,7 +48,7 @@ const wide=clone(body);wide.payloads=Array(16).fill('a'.repeat(2048));wide.reque
 
 // Real CLI files prove private offline preparation and unconditional execution refusal.
 const directory=await realpath(await mkdtemp(join(tmpdir(),'reb-marker-fuzz-test-')));
-async function cli(name,args,env=process.env){return new Promise(resolve=>{const child=spawn(process.execPath,[new URL(name,import.meta.url).pathname,...args],{env,stdio:['ignore','pipe','pipe']});let out='',err='';child.stdout.on('data',v=>out+=v);child.stderr.on('data',v=>err+=v);child.on('close',code=>resolve({code,out,err}));});}
+async function cli(name,args,env=process.env){return new Promise(resolve=>{const child=spawn(process.execPath,[fileURLToPath(new URL(name, import.meta.url)),...args],{env,stdio:['ignore','pipe','pipe']});let out='',err='';child.stdout.on('data',v=>out+=v);child.stderr.on('data',v=>err+=v);child.on('close',code=>resolve({code,out,err}));});}
 try{
   const authored=join(directory,'input.json'),prepared=join(directory,'plan.json'),reportPath=join(directory,'report.json');
   await writeFile(authored,JSON.stringify(original));let result=await cli('prepare-marker-fuzz.mjs',['--input',authored,'--output',prepared]);assert.equal(result.code,0,result.err);
@@ -73,7 +74,7 @@ require('node:module').syncBuiltinESMExports();
   for(const args of [[],['--help'],['--plan',prepared,'--arm',plan.plan_sha256,'--base-url','http://127.0.0.1:8765','--report',reportPath],
     ['--plan',join(directory,'missing.json'),'--arm','0'.repeat(64),'--base-url','http://127.0.0.1:8765']]){
     const result=await new Promise((resolve,reject)=>{
-      const child=spawn(process.execPath,['--require',guard,new URL('run-marker-fuzz.mjs',import.meta.url).pathname,...args],{env,stdio:['ignore','pipe','pipe']});
+      const child=spawn(process.execPath,['--require',guard,fileURLToPath(new URL('run-marker-fuzz.mjs', import.meta.url)),...args],{env,stdio:['ignore','pipe','pipe']});
       let out='',err='';child.stdout.on('data',v=>out+=v);child.stderr.on('data',v=>err+=v);child.on('error',reject);child.on('close',code=>resolve({code,out,err}));
     });
     assert.equal(result.code,1,result.err);assert.equal(result.out,'');

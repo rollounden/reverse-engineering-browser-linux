@@ -7,9 +7,10 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {namesModels} from './check-evidence-names.mjs';
+import { fileURLToPath } from 'node:url';
 
 const {parseHTML} = createRequire(new URL('ui-startup-deps/', import.meta.url))('linkedom');
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const read = path => readFile(join(root, path), 'utf8');
 const SHA = 'a'.repeat(64);
 const HOSTILE = '<img src=x onerror="globalThis.__injected=1">';

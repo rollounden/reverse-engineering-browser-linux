@@ -8,8 +8,9 @@ import {tmpdir} from 'node:os';
 import {join, resolve, dirname} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {network,savedRequests} from './saved-traffic-fixture.mjs';
+import { fileURLToPath } from 'node:url';
 
-const root = resolve(new URL('..',import.meta.url).pathname);
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const code = await Promise.all(['traffic_view.js','traffic_view_rows.js','traffic_view_coverage.js','captured_client_templates.js','captured_client.js','captured_export_dialog.js'].map(name=>readFile(join(root,'apps/research-ui',name),'utf8')));
 const globals = {TextEncoder,TextDecoder,Uint8Array,URL,atob,btoa,AbortController,setTimeout,clearTimeout};
 const api = runInNewContext(code.join('\n')+'\n;({capturedRequestIdentity,capturedClientCapture,capturedClientProject,capturedClientZip,capturedClientIssues,capturedClientSend})',globals);

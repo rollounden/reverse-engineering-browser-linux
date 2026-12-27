@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {runInNewContext} from 'node:vm';
 import {countTextSource} from './count-text-source.mjs';
+import { fileURLToPath } from 'node:url';
 
 // Mounts the production panel in a minimal DOM. The fixture owns `fetch`.
 async function mount(root, fetch) {
@@ -671,5 +672,5 @@ async function checkNativeConsoleUnavailable(root) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  await checkNativeConsoleLiveDocuments(new URL('..', import.meta.url).pathname);
+  await checkNativeConsoleLiveDocuments(fileURLToPath(new URL('..', import.meta.url)));
 }

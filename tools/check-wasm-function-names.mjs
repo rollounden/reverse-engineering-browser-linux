@@ -9,9 +9,10 @@ import {join} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {namesModels} from './check-evidence-names.mjs';
 import {readResearchUiApp} from './research-ui-app.mjs';
+import { fileURLToPath } from 'node:url';
 
 const {parseHTML} = createRequire(new URL('ui-startup-deps/', import.meta.url))('linkedom');
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const read = path => readFile(join(root, path), 'utf8');
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 const SHA = 'a'.repeat(64), OTHER = 'b'.repeat(64);

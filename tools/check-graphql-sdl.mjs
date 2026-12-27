@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {createRequire} from 'node:module';
 import {network} from './saved-traffic-fixture.mjs';
 import {introspectionSDL,constantLiteral} from './graphql-sdl.mjs';
+import { fileURLToPath } from 'node:url';
 const ref=(kind,name)=>({kind,name,ofType:null});
 const string=()=>ref('SCALAR','String'),integer=()=>ref('SCALAR','Int');
 const input=(name,type,defaultValue=null)=>({name,type,defaultValue,description:null,isDeprecated:false,deprecationReason:null});
@@ -61,7 +62,7 @@ for(const literal of ['null','true','-12','1.25e-3','RED','"escaped\\n雪"','[1,
 for(const literal of ['$variable','1 type X { a: Int }','{a:1,a:2}','[1','01','1.','"\\uD800"','1\u00a0','"unfinished','[1] @x','['.repeat(33)+'1'+']'.repeat(33)])assert.throws(()=>constantLiteral(literal),/Unsupported/);
 const old=copy(value);delete old.data.__schema.types[9].isOneOf;assert.equal(introspectionSDL(old).warnings.length,1);
 const directory=await mkdtemp(join(tmpdir(),'reb-graphql-')),path=join(directory,'introspection.json'),output=join(directory,'schema.graphql');
-const script=new URL('./export-graphql-sdl.mjs',import.meta.url).pathname;
+const script=fileURLToPath(new URL('./export-graphql-sdl.mjs', import.meta.url));
 // Bound a local child hang while allowing heavily loaded developer machines.
 const run=(...args)=>spawnSync(process.execPath,[script,...args],{encoding:'utf8'});
 try {
