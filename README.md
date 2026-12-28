@@ -1,25 +1,77 @@
 <p align="center">
-  <img src="apps/research-ui/macos/assets/origin-trace-icon.png" alt="Origin Trace icon" width="96" height="96">
+  <img src="docs/assets/linux-logo.png" alt="Reverse Engineering Browser for Linux logo" width="128" height="128">
 </p>
 
-<h1 align="center">Reverse Engineering Browser</h1>
+<h1 align="center">Reverse Engineering Browser for Linux</h1>
+
+<p align="center">
+  <strong>An unofficial Linux port of <a href="https://github.com/sunghoojung/reverse-engineering-browser">sunghoojung/reverse-engineering-browser</a>: the research build of Brave and its capture workspace, built and run on x86-64 Linux.</strong>
+</p>
+
+<p align="center">
+  <a href="#linux-quick-start">Linux quick start</a> ·
+  <a href="docs/development/windows-linux-build.md#linux-the-instrumented-browser-and-a-live-session">Linux guide</a> ·
+  <a href="https://github.com/sunghoojung/reverse-engineering-browser">Upstream project</a> ·
+  <a href="SAFETY.md">Safety</a>
+</p>
+
+---
+
+## About this fork
+
+The upstream project ships for macOS on Apple silicon. This fork carries the
+changes that build the instrumented browser from source on Linux and run a
+live capture session there. The workspace opens in your ordinary browser,
+because the Origin Trace desktop app is Mac-only.
+
+- All credit for the browser probes, the capture pipeline and Origin Trace
+  belongs to the [upstream authors](AUTHORS). This fork only adds the Linux
+  port, on the [`linux`](https://github.com/rollounden/reverse-engineering-browser-linux/tree/linux)
+  branch.
+- The port is offered upstream in [upstream pull request 814](https://github.com/sunghoojung/reverse-engineering-browser/pull/814). If it is merged, use
+  upstream.
+- Upstream publishes no license file, so this is a GitHub fork and nothing
+  more: no separate package, no binaries.
+- It is a from-source development build, verified on one machine (Linux Mint
+  22.3, Ubuntu 24.04 base, x86-64). There are no downloads. A first build
+  needs the disk space the [browser guide](browser/README.md) asks for and
+  several hours.
+
+### Linux quick start
+
+```sh
+git clone -b linux https://github.com/rollounden/reverse-engineering-browser-linux.git
+cd reverse-engineering-browser-linux
+./scripts/bootstrap-brave.sh --init
+./scripts/sync-browser-integration.sh
+make brave-doctor
+./scripts/brave-toolchain.sh build
+make live
+```
+
+`make live` starts the research Brave and prints
+`Origin Trace workspace: http://127.0.0.1:<port>/...`, which it also opens in
+your default browser. Close Brave to end the session. Requirements, what
+differs from macOS and what was verified are in the
+[Linux guide](docs/development/windows-linux-build.md#linux-the-instrumented-browser-and-a-live-session).
+Read [SAFETY.md](SAFETY.md) before you capture anything: a session keeps
+request content, cookies and response bodies on your disk.
+
+What follows is the upstream README.
+
+---
+
+<h2 align="center">Reverse Engineering Browser</h2>
 
 <p align="center">
   <strong>A research build of Brave, and the Mac app that reads what it recorded.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/sunghoojung/reverse-engineering-browser/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/sunghoojung/reverse-engineering-browser/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/sunghoojung/reverse-engineering-browser/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sunghoojung/reverse-engineering-browser?label=release"></a>
-  <a href="#install"><img alt="Platform: macOS on Apple silicon" src="https://img.shields.io/badge/platform-macOS%20%7C%20Apple%20silicon-007AFF"></a>
-</p>
-
-<p align="center">
   <a href="#install">Install</a> ·
   <a href="#what-it-records">What it records</a> ·
   <a href="#build">Build</a> ·
-  <a href="docs/README.md">Docs</a> ·
-  <a href="SAFETY.md">Safety</a>
+  <a href="docs/README.md">Docs</a>
 </p>
 
 ---
